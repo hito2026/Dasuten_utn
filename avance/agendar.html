@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Armar link con la call · Hitofusión</title>
+<link rel="icon" href="../assets/sparks.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Lato:wght@400;700&display=swap">
+<style>
+body{margin:0;background:#F2F3F5;font-family:'Lato',Arial,sans-serif;color:#2B3238;display:flex;justify-content:center;padding:32px 16px}
+main{background:#FDFDFC;border-radius:28px;padding:36px 34px;width:min(560px,100%);box-sizing:border-box;box-shadow:0 20px 60px rgba(34,40,45,.1)}
+img{width:180px}
+h1{font-family:'Caveat Brush',cursive;font-weight:400;font-size:42px;color:#22282D;margin:14px 0 4px}
+p{margin:0 0 18px;color:#5A6570}
+label{display:block;font-weight:700;color:#22282D;margin:16px 0 6px;font-size:15px}
+input,select{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:12px 14px;border:2px solid #D5D9DE;border-radius:12px;background:#fff}
+input:focus,select:focus{border-color:#F07B26;outline:none}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.out{margin-top:24px;background:#22282D;color:#C9D3D8;border-radius:16px;padding:16px;font-size:14px;word-break:break-all;min-height:20px}
+.btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+button,a.b{font:inherit;font-weight:700;font-size:16px;border:0;border-radius:999px;padding:12px 20px;cursor:pointer;background:#F07B26;color:#22282D;text-decoration:none}
+a.b{background:#FDFDFC;border:2px solid #22282D}
+small{display:block;margin-top:14px;color:#5A6570}
+@media (max-width:520px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<img src="../assets/hitofusion.png" alt="Hitofusión">
+<h1>Link con la call reservada</h1>
+<p>Completá el día y la hora acordados. El link abre el avance y, en la última diapositiva, el cliente ve la call reservada para confirmarla o agregarla a su calendario.</p>
+<div class="row">
+<div><label for="d">Día</label><input id="d" type="date"></div>
+<div><label for="h">Hora (Argentina)</label><input id="h" type="time" value="10:00" step="900"></div>
+<div><label for="m">Duración</label><select id="m"><option>30</option><option selected>45</option><option>60</option></select></div>
+</div>
+<label for="meet">Link de la videollamada (opcional)</label><input id="meet" type="url" placeholder="https://meet.google.com/…">
+<label for="con">Quién atiende la call (opcional)</label><input id="con" type="text" placeholder="Nombre de pila" maxlength="40">
+<div class="out" id="out">Elegí un día para armar el link.</div>
+<div class="btns"><button type="button" id="copy">Copiar link</button><a class="b" id="open" href="./" target="_blank" rel="noopener">Probarlo</a></div>
+<small>La clave del avance no va en el link: compartila aparte.</small>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const base=location.href.split(/[?#]/)[0].replace(/agendar\.html$/,'');
+function build(){
+  const d=$('d').value,h=$('h').value;
+  if(!d||!h){$('out').textContent='Elegí un día para armar el link.';$('open').href=base;return '';}
+  const q=new URLSearchParams({call:d+'T'+h,dur:$('m').value});
+  const meet=$('meet').value.trim();if(/^https:\/\//.test(meet))q.set('meet',meet);
+  const con=$('con').value.trim();if(con)q.set('con',con);
+  const u=base+'?'+q.toString();$('out').textContent=u;$('open').href=u;return u;
+}
+['d','h','m','meet','con'].forEach(i=>$(i).addEventListener('input',build));
+$('copy').onclick=async()=>{const u=build();if(!u)return;try{await navigator.clipboard.writeText(u);$('copy').textContent='¡Copiado!';setTimeout(()=>$('copy').textContent='Copiar link',1500);}catch(_){}};
+</script>
+</body>
+</html>
